@@ -160,7 +160,7 @@ systemd_unit 'x11vnc.service' do
 
     [Service]
     Type=simple
-    ExecStart=/usr/bin/x11vnc -auth /var/run/lightdm/root/:0 -display WAIT:0 -forever -shared -passwd pass -rfbport 5900
+    ExecStart=/usr/bin/x11vnc -auth /var/run/lightdm/root/:0 -display WAIT:0 -forever -shared -passwd boss -rfbport 5900
     ExecStop=/usr/bin/killall x11vnc
     Restart=on-failure
     RestartSec=2

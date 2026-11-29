@@ -19,7 +19,7 @@ node.default['labinator']['versions'] = {
   'prometheus-operatorimage' => '0.95.2',
   'prometheusimage' => '3.16.0',
   'node-exporterimage' => '1.13.1',
-  'kube-webhook-certgenimage' => '1.6.9',
+  'kube-webhook-certgenimage' => '1.11.1',
   'prometheus-config-reloaderimage' => '0.95.2',
 
   # Site tools

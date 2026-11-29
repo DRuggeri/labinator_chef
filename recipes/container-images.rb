@@ -24,8 +24,9 @@ ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-
 quay.io/prometheus/node-exporter:v#{node['labinator']['versions']['node-exporterimage']}
 quay.io/prometheus-operator/prometheus-operator:v#{node['labinator']['versions']['prometheus-operatorimage']}
 quay.io/prometheus/prometheus:v#{node['labinator']['versions']['prometheusimage']}
+quay.io/prometheus/prometheus:v#{node['labinator']['versions']['prometheusimage']}-distroless
 registry.k8s.io/kube-state-metrics/kube-state-metrics:v#{node['labinator']['versions']['kube-state-metricsimage']}
-registry.k8s.io/ingress-nginx/kube-webhook-certgen:v#{node['labinator']['versions']['kube-webhook-certgenimage']}
+ghcr.io/jkroepke/kube-webhook-certgen:#{node['labinator']['versions']['kube-webhook-certgenimage']}
 quay.io/prometheus-operator/prometheus-config-reloader:v#{node['labinator']['versions']['prometheus-config-reloaderimage']}
 }
 
@@ -89,6 +90,11 @@ end
 file '/home/boss/mirrored' do
   content lazy { node['labinator']['container_images']['all'].join("\n") }
   notifies :run, 'bash[mirror images]', :immediately
+end
+
+file '/home/boss/mirror_images.sh' do
+  content lazy { node['labinator']['container_image_mirror_script'] }
+  mode '0755'
 end
 
 bash 'mirror images' do

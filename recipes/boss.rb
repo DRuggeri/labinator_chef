@@ -48,7 +48,7 @@ directory '/root/.ssh' do
 end
 
 file '/root/.ssh/authorized_keys' do
-  content 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII9i7IJzTRLg46bjRGDDfE2Q//5VtZrU0a6dbF0u+54C danimal@ABox
+  content 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEbZhXrhAfQaI8Asa3S7vVPIVZW0x8rgByrSDjM8HApY danimal@ABox
 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDgX3hnqTTMMYjbwmHy9QqvnG9HNDTSDiHS6bU6Z2QImoRZWd5B0nc8HfSvEj1qhLKVyV45ARKXFDbh8D5dcMe9G9ZysEFdTeKZI8ovjfwAtlz4THbaDArz9woLDsZx1dcSVLnhXXo/bT8GqrNPxki3Zgf/LNYmqTKcaWlZIXME4B4J2Y3KwvqZo8T+Q6V33Y/jH/TzZucFguVsG3SGg0QXhXfi1757GXpYVYSxrVsURJ6QXaa2i4e2zkjV7+J7xufdF6og265wLDAJgXyldPRo377O3cMwo0I3QuAtzw21GpcAGn2BdEULZdBGiSuG9FsykBzGB6CG+QkYKBfkaD67 Danimal@Danimal-PC
 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDpOgnZn/MrCAVzxkTGiyq2NXtIKJSbiufS/YKOYxfFQZe1E+2Naz841QIQvYujDSTIGvu7n1uRVUgmeN9bStSorX4eqDE+31awVGlNPKY1D4A//KSdKgN2HCDo5pU7E14x5c1qohPbxdAD6zwzUz9ciM+pQCNc6jC/VPUN6Hz54EYuuk5dUR0gQIaPOh0uhBdUvjvqCcz0s4mcxSWJviO/RpjVPRsVNImGAJS1FT13ALo6KiKYPZbV2I0PIJx6VunwYZMFf1B73D9qIwRTzo0S42VVSlRP+ulUO3AFOmlLEjDseY7YsrsW0RGRIFMSORKUGPQW4rt7t8BPGNEYls6JiVHWluiE8Jbbw5bzbd8Xzjk3bttJ7QDrJ8DAmiCb96S59422/qNNC8MIjufXl/xAHQiwyidyQtgrmoD56G4pMEUKk+GJNbzq0C1654DoebmIYkMivcGb1xAUpwbPd8VI57k1fiJOY7cuy6qHYkL4Cvndqb2UC6wJEPEr7kZt5KaZxwB9+Bz5p/rb2QWn0eih3gZb5GuinMYsIzo+Gftbxe90vZaN3BaUbcpNkWGMlRmNpFjfFkV8/JJGw1Am+5HzwjhX8lT0We7uUFxHkoEqfnFXU7+WSRbk5fR6NdNfLZI24YA5OEX5djLnR1GkSShmE0JGpvoRjKHoJrigAw3OMw== root@koob
 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDOcKwjGkNCk70i6yPNpaGxbmunt53EwFPeiEFHiOtbidiX8PExDNaT9hSFR7+0M2mYEI8wOVVF17xvdlwVGd+vZxyIF9UpTVzocAFnLpmnSXV2RxMFW9n+PsLMcFw6xvTJql8e6elPBcUBDstJcsbjJ+YX5wQYIeDgcKjw5XJp3rHv5e7w6ogdyMpcQg1si5E1Q2Nz5CZC6SyWjxCObvGogdO7ZiLMom28oVGC5DxOWWi1k2GOFe8l9uOM1zPhR+uExvDPOARrYm9zUMjW+7SbEftRwTxn7k7ZyHdIqECCOG00OtI1ciV63CgcA7D11mLtsAj6UuCdpLeVALnXx22b Danimal@AnotherBox'
@@ -62,6 +62,32 @@ file '/etc/sudoers.d/boss' do
     boss ALL=NOPASSWD: /usr/sbin/reboot
     boss ALL=NOPASSWD: /usr/local/bin/labwatch-reliability-test-start.sh
     boss ALL=NOPASSWD: /usr/local/bin/labwatch-reliability-test-stop.sh
+  EOF
+end
+
+# Progress should get their act together...
+directory '/etc/crypto-policies/back-ends' do
+  recursive true
+end
+
+file '/etc/crypto-policies/back-ends/apt-sequoia.config' do
+  content <<-EOF.gsub(/^    /, '')
+    [asymmetric_algorithms]
+    dsa1024 = 2090-02-01
+    dsa2048 = 2090-02-01
+    dsa3072 = 2090-02-01
+    dsa4096 = 2090-02-01
+    brainpoolp256 = 2090-02-01
+    brainpoolp384 = 2090-02-01
+    brainpoolp512 = 2090-02-01
+    rsa2048  = 2090-02-01
+
+    [hash_algorithms]
+    sha1.second_preimage_resistance = 2090-02-01    # Extend the expiry for legacy repositories
+    sha224 = 2090-02-01
+
+    [packets]
+    signature.v3 = 2090-02-01   # Extend the expiry
   EOF
 end
 
@@ -224,9 +250,9 @@ file '/etc/network/interfaces' do
 auto lo
 iface lo inet loopback
 
-auto enx00e04c687830
-allow-hotplug enx00e04c687830
-iface enx00e04c687830 inet static
+auto enp1s0
+allow-hotplug enp1s0
+iface enp1s0 inet static
   address 192.168.122.3/24
   gateway 192.168.122.1
 '

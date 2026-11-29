@@ -35,12 +35,15 @@ bash 'helmcharts' do
   environment 'HOME' => '/home/boss'
   code <<-EOH
     helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
+    helm repo update open-telemetry
     helm fetch -d ~/charts open-telemetry/opentelemetry-collector --version #{node['labinator']['versions']['otelcolchart']}
 
     helm repo add kyverno https://kyverno.github.io/kyverno/
+    helm repo update kyverno
     helm fetch -d ~/charts kyverno/kyverno --version #{node['labinator']['versions']['kyvernochart']}
 
     helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+    helm repo update prometheus-community
     helm fetch -d ~/charts prometheus-community/kube-prometheus-stack --version #{node['labinator']['versions']['kube-prometheus-stackchart']}
   EOH
   live_stream true

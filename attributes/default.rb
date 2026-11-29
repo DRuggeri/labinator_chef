@@ -2,25 +2,25 @@ node.default['labinator']['network']['talos_netdev'] = 'enp1s0'
 node.default['labinator']['network']['kvm_netdev'] = 'enp1s0'
 
 node.default['labinator']['versions'] = {
-  'prometheus' => '3.0.1',
-  'prometheus-node-exporter' => '1.9.1',
-  'loki' => '3.3.0',
+  'prometheus' => '3.16.0',
+  'prometheus-node-exporter' => '1.13.1',
+  'loki' => '3.7.11',
   'talos' => '1.9.1',
   'matchbox' => '0.11.0',
-  'helm' => '3.16.3',
-  'otelcol' => '0.125.0',
-  'otelcolchart' => '0.122.5',
-  'kyverno' => '1.13.2',
-  'kyvernochart' => '3.3.4',
+  'helm' => '4.3.2',
+  'otelcol' => '0.166.0',
+  'otelcolchart' => '0.183.2',
+  'kyverno' => '1.20.0',
+  'kyvernochart' => '3.10.0',
 
   #kube-prometheus-stack
-  'kube-prometheus-stackchart' => '71.2.0',
-  'kube-state-metricsimage' => '2.15.0',
-  'prometheus-operatorimage' => '0.82.0',
-  'prometheusimage' => '3.3.1',
-  'node-exporterimage' => '1.9.1',
-  'kube-webhook-certgenimage' => '1.5.3',
-  'prometheus-config-reloaderimage' => '0.82.0',
+  'kube-prometheus-stackchart' => '93.9.0',
+  'kube-state-metricsimage' => '2.20.0',
+  'prometheus-operatorimage' => '0.95.2',
+  'prometheusimage' => '3.16.0',
+  'node-exporterimage' => '1.13.1',
+  'kube-webhook-certgenimage' => '1.6.9',
+  'prometheus-config-reloaderimage' => '0.95.2',
 
   # Site tools
   'protoc' => '29.3',

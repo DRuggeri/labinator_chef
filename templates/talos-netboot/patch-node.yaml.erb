@@ -1,20 +1,39 @@
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: <%= @nodename %>
+auto: off
+
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: net0
+selector:
+  match: glob("0*", link.bus_path)
+
+---
+apiVersion: v1alpha1
+kind: LinkConfig
+name: net0
+up: true
+addresses:
+  - address: <%= @n['ip'] %><%= @network['cidr'] %>
+routes:
+  - gateway: <%= @network['gateway'] %>
+
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.dev_path == "<%= @n['installdisk'] %>"
+  wipe: true
+
+---
+# Base v1alpha1 patch (install & logging remain in v1alpha1 in Talos 1.14)
 machine:
-  install:
-    disk: <%= @n['installdisk'] %>
-    extraKernelArgs:
-      - talos.logging.kernel=tcp://<%= @network['log_endpoint'] %>:5044/
   logging:
     destinations:
       - endpoint: tcp://<%= @network['log_endpoint'] %>:5044/
         format: json_lines
         extraTags:
           hostname: <%= @nodename %>
-  network:
-    hostname: <%= @nodename %>
-    interfaces:
-      - deviceSelector:
-          busPath: 0*
-        addresses: [ <%= @n['ip'] %><%= @network['cidr'] %> ]
-        routes:
-          - network: 0.0.0.0/0
-            gateway: <%= @network['gateway'] %>

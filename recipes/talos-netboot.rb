@@ -87,6 +87,7 @@ node['labinator']['talos']['scenarios'].each do |scenario, scenario_config|
             console=tty0 \
             kvm-amd.nested=1 \
             kvm-intel.nested=1 \
+            talos.logging.kernel=tcp://#{node['labinator']['network']['log_endpoint']}:5044/ \
   
           initrd /assets/kvm-debianlive-initrd-amd64.img
           boot
@@ -133,6 +134,7 @@ node['labinator']['talos']['scenarios'].each do |scenario, scenario_config|
             ima_template=ima-ng ima_appraise=fix ima_hash=sha512 \
             ip=#{kernel_ip_params.join(":")} \
             talos.config=http://boss.local/nodes-ipxe/#{scenario}/node-#{nodename}.yaml \
+            talos.logging.kernel=tcp://#{node['labinator']['network']['log_endpoint']}:5044/ \
   
           initrd /assets/talos-initramfs-amd64.xz
           boot

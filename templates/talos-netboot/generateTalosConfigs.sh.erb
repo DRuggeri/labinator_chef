@@ -27,16 +27,17 @@ talosctl gen secrets -o <%= target_dir %>/secrets.yaml
 
 talosctl gen config <%= @scenario %> https://<%= @scenario %>.local:6443 \
     --force \
+    --with-cluster-discovery=false \
     --with-secrets "<%= target_dir %>/secrets.yaml" \
     --config-patch @"<%= target_dir %>/patch-all.yaml" \
     --output "<%= target_dir %>"
 
 <% cluster_nodes.each do |nodename, n| %>
 talosctl \
-    --talosconfig "<%= target_dir %>/talosconfig" \
     machineconfig patch "<%= target_dir %>/<%= n['role'] %>.yaml" \
     --patch @"<%= target_dir %>/patch-node-<%= nodename %>.yaml" \
     -o "<%= target_dir %>/node-<%= nodename %>.yaml"
+talosctl validate --config "<%= target_dir %>/node-<%= nodename %>.yaml" --mode metal --strict
 cp "<%= target_dir %>/node-<%= nodename %>.yaml" "/var/www/html/nodes-ipxe/<%= @scenario %>"
 
 <% end %>

@@ -5,58 +5,54 @@ certificates: |-
 <%= File.readlines('/etc/ssl/certs/root_ca.crt').map{|l| "  #{l}"}.join('') %>
 
 ---
-machine:
-  network:
-    nameservers:
-      - <%= @network['dns'] %>
-    extraHostEntries:
-<%- @nodes.each do |name,n| %>
-      - ip: <%= n['ip'] %>
-        aliases:
-          - <%= name %>
-          - <%= name %>.local
-<% end %>
-  features:
-    hostDNS:
-      enabled: true
-      resolveMemberNames: true
-  time:
-    disabled: false
-    servers:
-      - <%= @network['ntp'] %>
-#  kubelet:
-#    extraArgs:
-#      node-status-update-frequency: 4s
-  registries:
-    mirrors:
-      docker.io:
-        endpoints:
-          - https://<%= @network['mirror_endpoint'] %>
-      gcr.io:
-        endpoints:
-          - https://<%= @network['mirror_endpoint'] %>
-      ghcr.io:
-        endpoints:
-          - https://<%= @network['mirror_endpoint'] %>
-      registry.k8s.io:
-        endpoints:
-          - https://<%= @network['mirror_endpoint'] %>
-      quay.k8s.io:
-        endpoints:
-          - https://<%= @network['mirror_endpoint'] %>
-cluster:
-  allowSchedulingOnControlPlanes: false
-  discovery:
-    enabled: false
-    registries:
-      kubernetes:
-        disabled: true
-      service:
-        disabled: true
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+  - address: <%= @network['dns'] %>
+hostDNS:
+  enabled: true
+  resolveMemberNames: true
+
+---
+<%- @nodes.each do |name, n| -%>
+apiVersion: v1alpha1
+kind: StaticHostConfig
+name: <%= n['ip'] %>
+hostnames:
+  - <%= name %>
+  - <%= name %>.local
+
+---
+<%- end -%>
+apiVersion: v1alpha1
+kind: TimeSyncConfig
+enabled: true
+ntp:
+  servers:
+    - <%= @network['ntp'] %>
+
+---
+<%- %w[docker.io gcr.io ghcr.io registry.k8s.io quay.k8s.io].each do |registry| -%>
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: <%= registry %>
+endpoints:
+  - url: https://<%= @network['mirror_endpoint'] %>
+
+---
+<%- end -%>
+
+# apiVersion: v1alpha1
+# kind: KubeletConfig
+# extraArgs:
+#   node-status-update-frequency: 4s
+#
+# ---
 # This would make the network failure scenarios more responsive, but it causes
 # the nodes to fail to register in the control plane on bootstrap. Talos bug?
-#  controllerManager:
-#    extraArgs:
-#      node-monitor-period: 2s
-#      node-monitor-grace-period: 10s
-#      pod-eviction-timeout: 5s
+# apiVersion: v1alpha1
+# kind: KubeControllerManagerConfig
+# extraArgs:
+#   node-monitor-period: 2s
+#   node-monitor-grace-period: 10s
+#   pod-eviction-timeout: 5s

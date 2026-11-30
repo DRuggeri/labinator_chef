@@ -1,18 +1,18 @@
 XOUT=`xrandr`
 
-if echo "$XOUT" | sed -n '/HDMI-1/,/^[^[:space:]]/{//!p}' | grep 1024x600;then
-    HDMIMODE="1024x600"
-else
-    HDMIMODE="1024x768"
+if ! echo "$XOUT" | grep 1024x600;then
+    xrandr --newmode "1024x600"   48.75  1024 1064 1168 1312  600 603 613 624 -hsync +vsync
 fi
 
-if echo "$XOUT" | sed -n '/eDP-1/,/^[^[:space:]]/{//!p}' | grep 1024x600;then
-    EDPMODE="1024x600"
-else
-    EDPMODE="1024x768"
+if ! echo "$XOUT" | sed -n '/HDMI-1/,/^[^[:space:]]/{//!p}' | grep 1024x600;then
+    xrandr --addmode HDMI-1 "1024x600"
 fi
 
-xrandr --output HDMI-1 --mode $HDMIMODE --rate 60.04 --primary --output eDP-1 --mode $EDPMODE --rate 60.00 --right-of HDMI-1
+if ! echo "$XOUT" | sed -n '/eDP-1/,/^[^[:space:]]/{//!p}' | grep 1024x600;then
+    xrandr --addmode eDP-1 "1024x600"
+fi
+
+xrandr --output HDMI-1 --mode 1024x600 --rate 60.04 --primary --output eDP-1 --mode 1024x600 --rate 60.04 --right-of HDMI-1
 xinput map-to-output 10 HDMI-1
 xinput map-to-output 11 eDP-1
 xset s off

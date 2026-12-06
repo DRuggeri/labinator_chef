@@ -6,6 +6,7 @@ node.default['labinator']['versions'] = {
   'prometheus-node-exporter' => '1.13.1',
   'loki' => '3.7.11',
   'talos' => '1.14.7',
+  'metal-installer-schematic' => '376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba',
   'matchbox' => '0.11.0',
   'helm' => '4.3.2',
   'otelcol' => '0.166.0',

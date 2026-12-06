@@ -32,15 +32,24 @@ ntp:
     - <%= @network['ntp'] %>
 
 ---
-<%- %w[docker.io gcr.io ghcr.io registry.k8s.io quay.k8s.io].each do |registry| -%>
+
+<%- %w[factory.talos.dev docker.io gcr.io ghcr.io registry.k8s.io quay.k8s.io].each do |registry| -%>
 apiVersion: v1alpha1
 kind: RegistryMirrorConfig
 name: <%= registry %>
 endpoints:
   - url: https://<%= @network['mirror_endpoint'] %>
+skipFallback: true
 
 ---
 <%- end -%>
+
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+  image: factory.talos.dev/metal-installer/<%= @versions['metal-installer-schematic'] %>:v<%= @versions['talos'] %>
+
+---
 
 # apiVersion: v1alpha1
 # kind: KubeletConfig

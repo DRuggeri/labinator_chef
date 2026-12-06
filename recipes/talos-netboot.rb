@@ -55,6 +55,7 @@ node['labinator']['talos']['scenarios'].each do |scenario, scenario_config|
     variables(
       network: node['labinator']['network'],
       nodes: scenario_config['nodes'],
+      versions: node['labinator']['versions'],
     )
   end
   

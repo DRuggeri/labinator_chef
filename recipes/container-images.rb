@@ -51,9 +51,25 @@ bash 'helmcharts' do
   creates "/home/boss/charts/opentelemetry-collector-#{node['labinator']['versions']['otelcolchart']}.tgz"
 end
 
-ruby_block "get list of talos images" do
+ruby_block 'get list of talos images' do
   block do
-    node.default['labinator']['container_images']['talos'] = shell_out('talosctl image default').stdout.split(/\n/)
+    schematic_id = node['labinator']['versions']['metal-installer-schematic']
+    local_img = "#{node['labinator']['network']['mirror_endpoint']}/metal-installer/#{schematic_id}:v#{node['labinator']['versions']['talos']}"
+
+    # Register the empty schematic with Image Factory only if not already cached in Docker
+    if shell_out("docker images -q #{local_img}").stdout.strip.empty?
+      resp = shell_out!('curl -fsSL -X POST -H "Content-Type: application/yaml" -d "customization: {}" https://factory.talos.dev/schematics').stdout
+      returned_id = JSON.parse(resp).fetch('id')
+
+      unless returned_id == schematic_id
+        raise "Talos schematic ID mismatch! Expected #{schematic_id}, got #{returned_id} - time to update the schematic ID in attributes"
+      end
+    end
+
+    images = shell_out!('talosctl images default').stdout.split(/\R/).reject(&:empty?)
+    images << "factory.talos.dev/metal-installer/#{schematic_id}:v#{node['labinator']['versions']['talos']}"
+
+    node.default['labinator']['container_images']['talos'] = images.uniq
   end
 end
 

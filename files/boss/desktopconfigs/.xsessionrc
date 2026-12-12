@@ -12,9 +12,9 @@ if ! echo "$XOUT" | sed -n '/eDP-1/,/^[^[:space:]]/{//!p}' | grep 1024x600;then
     xrandr --addmode eDP-1 "1024x600"
 fi
 
-xrandr --output HDMI-1 --mode 1024x600 --rate 60.04 --primary --output eDP-1 --mode 1024x600 --rate 60.04 --right-of HDMI-1
-xinput map-to-output 10 HDMI-1
-xinput map-to-output 11 eDP-1
+xrandr --output HDMI-1 --mode 1024x600 --rate 60.04 --primary --output eDP-1 --mode 1024x600 --rate 60.04 --right-of HDMI-1 --set "scaling mode" "Full"
+xinput map-to-output 14 HDMI-1
+xinput map-to-output 15 eDP-1
 xset s off
 xset s noblank
 xset s noexpose

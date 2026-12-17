@@ -21,8 +21,8 @@ end
 end
 
 # Will run in the chroot during live image build
-cookbook_file '/var/tmp/setupkvm.sh' do
-  source 'boss/vm/setupkvm.sh'
+cookbook_file '/var/tmp/liveimagecreate-setupkvm.sh' do
+  source 'boss/vm/liveimagecreate-setupkvm.sh'
 end
 
 # Additional files to place into the chroot of the live images
@@ -43,7 +43,7 @@ end
 
 #rm -rf /var/www/html/assets/kvm-* /var/www/html/assets/kvm-live-image-amd64.iso /var/tmp/live/kvm-live-image-amd64.iso
 execute 'build KVM live ISO' do
-  command '/usr/local/bin/mkliveiso.sh -f /var/tmp/live/kvm-live-image-amd64.iso -a -p "openssh-server curl wget bridge-utils ethtool libvirt-daemon-system libvirt-clients virt-viewer virtinst qemu-utils qemu-system-x86 screen virt-top dnsmasq tcpdump htop ntpsec ntpsec-ntpdate" -s /var/tmp/setupkvm.sh -c /var/tmp/kvmchroot'
+  command '/usr/local/bin/mkliveiso.sh -f /var/tmp/live/kvm-live-image-amd64.iso -a -p "openssh-server curl wget bridge-utils ethtool libvirt-daemon-system libvirt-clients virt-viewer virtinst qemu-utils qemu-system-x86 screen virt-top dnsmasq tcpdump htop ntpsec ntpsec-ntpdate" -s /var/tmp/liveimagecreate-setupkvm.sh -c /var/tmp/kvmchroot'
   live_stream true
 
   action ::File.exist?('/var/tmp/live/kvm-live-image-amd64.iso') ? :nothing : :run

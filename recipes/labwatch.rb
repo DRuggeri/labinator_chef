@@ -13,6 +13,10 @@ file '/etc/monitors/labwatch.yaml' do
     talos-scenarios-directory: /home/boss/talos/scenarios
     powermanager-port: /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A50285BI-if00-port0
     statusinator-port: '/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_98:3D:AE:E9:29:08-if00'
+    status-log-filters:
+      - 'drop wan in'
+    router-serial-port: /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A5069RR4-if00-port0
+    wled-port: borked
     netboot-folder: /var/www/html/nodes-ipxe/
     netboot-link: lab
     port-watch-trace: false
@@ -29,20 +33,25 @@ file '/etc/monitors/labwatch.yaml' do
         "bootstrapping":       155
         "finalizing":          255
         "starting":            156
-      preCommand: "sudo /usr/local/bin/labwatch-reliability-test-start.sh"
-      postCommand: "sudo /usr/local/bin/labwatch-reliability-test-stop.sh"
+      #preCommand: "sudo /usr/local/bin/labwatch-reliability-test-start.sh"
+      #postCommand: "sudo /usr/local/bin/labwatch-reliability-test-stop.sh"
   EOU
   notifies :restart, 'service[labwatch]', :delayed
 end
 
-git '/root/go/src/github.com/DRuggeri/labinator_labwatch' do
+repo_dir = '/root/go/src/github.com/DRuggeri/labinator_labwatch'
+git repo_dir do
   repository 'https://github.com/DRuggeri/labinator_labwatch.git'
+  not_if do
+    ::Dir.exist?("#{repo_dir}/.git") &&
+      !shell_out('git status --porcelain', cwd: repo_dir).stdout.strip.empty?
+  end
   notifies :run, 'execute[build labwatch]', :immediately
 end
 
 execute 'build labwatch' do
   command 'go build -o /usr/local/bin/labwatch'
-  cwd '/root/go/src/github.com/DRuggeri/labinator_labwatch'
+  cwd repo_dir
   action :nothing
   notifies :restart, 'service[labwatch]', :delayed
 end

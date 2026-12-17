@@ -1,5 +1,7 @@
 #!/bin/sh
 
+set -e
+
 # Set up a bridge with the real MAC address as the bridge address and a generated mac on the physical interface
 test -d /tmp/netbridge || mkdir /tmp/netbridge
 cp /etc/network/interfaces /tmp/netbridge/interfaces
@@ -27,7 +29,7 @@ iface br0 inet dhcp
   bridge_ports enp1s0
 " > /etc/network/interfaces
   systemctl restart networking
-  ((COUNT++))
+  COUNT=$((COUNT + 1))
   echo "Restarted networking - $COUNT" >> /tmp/netbridge/startlog
 done
 
@@ -39,8 +41,20 @@ label: gpt
 start=, size= 100M, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name="EFI system partition"
 type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name="images"
 EOF
+        # Wait for kernel and udev to create ${DEV}2 before formatting
+        partprobe "$DEV"
+        udevadm settle
+
         mkfs.ext4 -F "${DEV}2"
+
         mount "${DEV}2" /var/lib/libvirt/images
+
+        # Create and enable 4GB swapfile on the mounted partition
+        fallocate -l 4G /var/lib/libvirt/images/swapfile
+        chmod 600 /var/lib/libvirt/images/swapfile
+        mkswap /var/lib/libvirt/images/swapfile
+        swapon /var/lib/libvirt/images/swapfile
+
         break
     fi
 done

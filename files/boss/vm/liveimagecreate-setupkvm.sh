@@ -26,26 +26,6 @@ echo 'security_driver = "none"' > /etc/libvirt/qemu.conf
 ### Enable Kernel Same-page Merging
 echo "w /sys/kernel/mm/ksm/run - - - - 1" > /etc/tmpfiles.d/ksm.conf
 
-### Add some swap
-echo '[Unit]
-Description=Create and enable local 2GB swapfile
-After=local-fs.target
-ConditionPathExists=!/var/lib/libvirt/swapfile
-
-[Service]
-Type=oneshot
-ExecStart=/bin/sh -c "dd if=/dev/zero of=/var/lib/libvirt/swapfile bs=1M count=2048 status=none && chmod 600 /var/lib/libvirt/swapfile && mkswap /var/lib/libvirt/swapfile && swapon /var/lib/libvirt/swapfile"
-RemainAfterExit=yes
-
-[Install]
-WantedBy=multi-user.target
-' > /etc/systemd/system/create-swapfile.service
-
-mkdir -p /etc/systemd/system/multi-user.target.wants
-ln -sf /etc/systemd/system/create-swapfile.service \
-  /etc/systemd/system/multi-user.target.wants/create-swapfile.service
-
-
 echo '
 driftfile /var/lib/ntpsec/ntp.drift
 leapfile /usr/share/zoneinfo/leap-seconds.list

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export HOST="labinator.home.bitnebula.com"
+export HOST="boss"
 export PORT=22
 export RECIPE="boss"
 

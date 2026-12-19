@@ -16,7 +16,7 @@ file '/etc/monitors/labwatch.yaml' do
     status-log-filters:
       - 'drop wan in'
     router-serial-port: /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A5069RR4-if00-port0
-    wled-port: borked
+    wled-port: /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
     netboot-folder: /var/www/html/nodes-ipxe/
     netboot-link: lab
     port-watch-trace: false

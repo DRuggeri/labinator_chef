@@ -26,6 +26,9 @@ node.default['labinator']['versions'] = {
   # Site tools
   'protoc' => '29.3',
   'go' => '1.27.5',
+
+  # WLED firmware version
+  'wled' => '16.0.1',
 }
 
 node.default['labinator']['nodes'] = {

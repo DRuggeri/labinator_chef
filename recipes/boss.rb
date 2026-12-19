@@ -379,6 +379,9 @@ include_recipe 'labinator::kubernetes'
 ##### Optional - livecd image creation
 include_recipe 'labinator::liveimage'
 
+##### WLED firmware and flashing
+include_recipe 'labinator::wled'
+
 ##### Set up our desktop
 include_recipe 'labinator::desktop'
 

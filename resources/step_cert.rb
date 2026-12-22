@@ -52,6 +52,7 @@ systemd_unit 'cert-renewer@.service' do
       Description=Certificate renewer for %I before starting the service
       After=network-online.target
       StartLimitIntervalSec=0
+      Requires=step-ca.service
       ; PartOf=cert-renewer.target
 
       [Service]

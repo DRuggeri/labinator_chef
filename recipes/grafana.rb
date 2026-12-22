@@ -152,6 +152,6 @@ service 'grafana-server' do
 end
 
 execute 'reset grafana admin pass' do
-  command 'grafana-cli admin reset-admin-password admin'
+  command 'grafana cli admin reset-admin-password admin'
   action :nothing
 end

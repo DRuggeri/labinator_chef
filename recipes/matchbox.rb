@@ -20,7 +20,7 @@ systemd_unit 'matchbox.service' do
                 --net=host \
                 -v /etc/ssl/certs/matchbox.pem:/etc/matchbox/server.crt:ro \\
                 -v /etc/ssl/private/matchbox.key:/etc/matchbox/server.key:ro \\
-                -v /etc/ssl/certs/root_ca.crt:/etc/matchbox/ca.crt:ro \\
+                -v /usr/local/share/ca-certificates/root_ca.crt:/etc/matchbox/ca.crt:ro \\
                 -v /var/lib/matchbox:/var/lib/matchbox:Z \\
                 quay.io/poseidon/matchbox:v#{node['labinator']['versions']['matchbox']} \\
                 -address=0.0.0.0:8080 \\

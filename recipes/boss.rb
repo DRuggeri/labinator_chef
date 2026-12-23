@@ -163,6 +163,7 @@ end
   'dnsmasq',           #DNS, DHCP, and TFTP server
   'ipxe',              #Netboot assets (ipxe.efi and undionly.kpxe)
   'screen',            #Serial read/write
+  'htop',              #Interactive process viewer
 
   #ISO tools
   'genisoimage',
@@ -178,13 +179,18 @@ end
   end
 end
 
-{
-  'net.core.rmem_max'     => 16777216,
-  'net.core.rmem_default' =>  8388608,  
-}.each do |name, val|
-  sysctl name do
-    value val
-  end
+# Set up deep buffers in case we have some choking
+file '/etc/sysctl.d/99-network-buffers.conf' do
+  content <<-EOF.gsub(/^    /, '')
+    net.core.rmem_max = 16777216
+    net.core.rmem_default = 8388608
+  EOF
+  notifies :run, 'execute[reload sysctl]', :immediately
+end
+
+execute 'reload sysctl' do
+  command 'sysctl --system'
+  action :nothing
 end
 
 file '/etc/default/grub' do
@@ -193,7 +199,7 @@ file '/etc/default/grub' do
     GRUB_DEFAULT=0
     GRUB_TIMEOUT=1
     GRUB_TIMEOUT_STYLE=hidden
-    GRUB_DISTRIBUTOR=`lsb_release -i -s 2> /dev/null || echo Debian`
+    GRUB_DISTRIBUTOR=`( . /etc/os-release && echo ${NAME} )`
     GRUB_CMDLINE_LINUX_DEFAULT="quiet"
     GRUB_CMDLINE_LINUX=""
     GRUB_DISABLE_OS_PROBER=true
@@ -202,6 +208,11 @@ file '/etc/default/grub' do
 end
 execute 'update-grub' do
   action :nothing
+end
+
+file '/etc/sudoers.d/boss-tcpdump' do
+  content "boss ALL=(ALL) NOPASSWD: /usr/bin/tcpdump\n"
+  mode '0440'
 end
 
 file '/etc/vim/vimrc.local' do
@@ -250,9 +261,9 @@ file '/etc/network/interfaces' do
 auto lo
 iface lo inet loopback
 
-auto enp1s0
-allow-hotplug enp1s0
-iface enp1s0 inet static
+auto eno1
+allow-hotplug eno1
+iface eno1 inet static
   address 192.168.122.3/24
   gateway 192.168.122.1
 '
@@ -304,7 +315,7 @@ include_recipe 'labinator::registry'
 
 ##### Binaries
 checking_remote_file '/usr/bin/kubectl' do
-  source 'https://dl.k8s.io/v1.31.4/bin/linux/amd64/kubectl'
+  source "https://dl.k8s.io/v#{node['labinator']['versions']['kubectl']}/bin/linux/amd64/kubectl"
   check_interval 60 * 60 * 24 * 90
   mode '0755'
 end
@@ -376,14 +387,14 @@ include_recipe 'labinator::talos-netboot'
 
 include_recipe 'labinator::kubernetes'
 
-##### Optional - livecd image creation
+##### live image creation
 include_recipe 'labinator::liveimage'
-
-##### WLED firmware and flashing
-include_recipe 'labinator::wled'
 
 ##### Set up our desktop
 include_recipe 'labinator::desktop'
+
+##### Microcontrollers
+include_recipe 'labinator::microcontrollers'
 
 ##### Finally - load up labwatch
 include_recipe 'labinator::labwatch'

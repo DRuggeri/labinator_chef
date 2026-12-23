@@ -1,6 +1,18 @@
+directory '/home/boss/.kube' do
+  owner 'boss'
+  group 'boss'
+end
+
+file '/home/boss/.kube/config' do
+  owner 'boss'
+  group 'boss'
+  mode '0700'
+end
+
 directory '/home/boss/kube' do
   owner 'boss'
   group 'boss'
+  mode '0755'
 end
 
 file '/home/boss/kube/otelcol-values.yaml' do
@@ -37,7 +49,7 @@ file '/home/boss/kube/otelcol-values.yaml' do
           endpoint: https://#{node['labinator']['network']['log_endpoint']}:3100/otlp
           tls:
             ca_pem: |-
-#{::File.readlines('/etc/ssl/certs/root_ca.crt').map { |l| "              #{l}"}.join("") }
+#{::File.readlines('/usr/local/share/ca-certificates/root_ca.crt').map { |l| "              #{l}"}.join("") }
       service:
         pipelines:
           logs:

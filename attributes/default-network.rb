@@ -37,7 +37,7 @@ node.default['labinator']['network']['nodes'] = {
   #},
   'boss' => {
     'ip' => '192.168.122.3',
-    'mac' => '16:09:01:1a:f1:a1',
+    'mac' => '38:f7:cd:c7:83:88',
     'type' => 'boss',
     'vnc' => 5900,
     'name' => 'boss',
@@ -50,7 +50,7 @@ node.default['labinator']['network']['nodes'] = {
   },
   'node2' => {
     'ip' => '192.168.122.12',
-    'mac' => '16:09:01:1a:f1:a3',
+    'mac' => '16:09:01:1a:f1:a1',
     'type' => 'labnode',
     'name' => 'node2',
   },

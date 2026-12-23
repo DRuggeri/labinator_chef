@@ -57,19 +57,23 @@ end
 file '/var/www/html/chain-boot.ipxe' do
   content <<-EOF.gsub(/^\s+/, '')
     #!ipxe
-    console --x 800 --y 600
-    console --picture http://boss.local/assets/bootimg.png
-
     set syslog #{node['labinator']['network']['syslog']}
+    console --x 1024 --y 768 ||
+    console --picture http://boss.local/assets/bootimg.png ||
     sync
 
     # If at first you don't succeed, try, try, try again
-    chain nodes-ipxe/lab/${mac:hexhyp}.ipxe
-    chain nodes-ipxe/lab/${mac:hexhyp}.ipxe
+    chain nodes-ipxe/lab/${mac:hexhyp}.ipxe ||
+    sleep 1
+    chain nodes-ipxe/lab/${mac:hexhyp}.ipxe ||
+    sleep 1
     chain nodes-ipxe/lab/${mac:hexhyp}.ipxe
   EOF
 end
 
+directory '/var/www/html/assets' do
+  recursive true
+end
 cookbook_file '/var/www/html/assets/bootimg.png' do
   source 'bootimg/logo-white.png'
   mode '0755'

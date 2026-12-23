@@ -30,16 +30,15 @@ bash 'initialize step' do
   not_if { ::File.exist?('/etc/step-ca/certs/root_ca.crt') }
 end
 
-ruby_block 'set up certs' do
+ruby_block 'trust step-ca certs' do
   block do
-    ::FileUtils.cp('/etc/step-ca/certs/root_ca.crt', '/etc/ssl/certs/root_ca.crt')
+    ::FileUtils.cp('/etc/step-ca/certs/root_ca.crt', '/usr/local/share/ca-certificates/root_ca.crt')
+    ::FileUtils.chmod(0644, '/usr/local/share/ca-certificates/root_ca.crt')
+    ::FileUtils.cp('/etc/step-ca/certs/intermediate_ca.crt', '/usr/local/share/ca-certificates/intermediate_ca.crt')
+    ::FileUtils.chmod(0644, '/usr/local/share/ca-certificates/intermediate_ca.crt')
   end
-  not_if { ::File.exist?('/etc/ssl/certs/root_ca.crt') }
+  not_if { ::File.exist?('/usr/local/share/ca-certificates/root_ca.crt') }
   notifies :run, 'execute[update-ca-certificates]', :immediately
-end
-
-file '/etc/ssl/certs/root_ca.crt' do
-  mode '0744'
 end
 
 execute 'update-ca-certificates' do

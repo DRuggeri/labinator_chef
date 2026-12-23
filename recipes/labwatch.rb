@@ -11,12 +11,12 @@ file '/etc/monitors/labwatch.yaml' do
     talos-cluster: physical
     talos-scenario-config: /home/boss/talos/scenarios/configs.yaml
     talos-scenarios-directory: /home/boss/talos/scenarios
-    powermanager-port: /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A50285BI-if00-port0
-    statusinator-port: '/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_98:3D:AE:E9:29:08-if00'
+    powermanager-port: #{node['labinator']['relayinator_port']}
+    statusinator-port: #{node['labinator']['statusinator_port']}
     status-log-filters:
       - 'drop wan in'
-    router-serial-port: /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A5069RR4-if00-port0
-    wled-port: /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
+    router-serial-port: #{node['labinator']['router_port']}
+    wled-port: #{node['labinator']['wled_port']}
     netboot-folder: /var/www/html/nodes-ipxe/
     netboot-link: lab
     port-watch-trace: false

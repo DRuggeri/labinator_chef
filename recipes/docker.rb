@@ -2,7 +2,7 @@
   'apt-transport-https',
   'ca-certificates',
   'gnupg2',
-  'software-properties-common',
+  'curl',
 ].each do |name|
   package name do
     action :install
@@ -25,11 +25,6 @@ file '/etc/apt/sources.list.d/docker.sources' do
   notifies :run, "execute[Update apt packages]", :immediately
 end
 
-file '/etc/apt/sources.list.d/docker.list' do
-  action :delete
-  notifies :run, "execute[Update apt packages]", :immediately
-end
-
 execute 'Update apt packages' do
   command 'apt-get update'
   action :nothing
@@ -49,7 +44,7 @@ directory '/etc/docker/certs.d/boss' do
   recursive true
 end
 execute '/etc/docker/certs.d/boss/ca.crt' do
-  command 'cp /etc/ssl/certs/root_ca.crt /etc/docker/certs.d/boss/ca.crt'
+  command 'cp /usr/local/share/ca-certificates/root_ca.crt /etc/docker/certs.d/boss/ca.crt'
   only_if { !::File.exist?('/etc/docker/certs.d/boss/ca.crt') }
   notifies :restart, "service[docker]", :immediately
 end

@@ -61,11 +61,19 @@ if [ ! -f /usr/bin/lb ];then
     apt autoremove -y
 fi
 
+test -d /var/tmp/live/lb-cache || mkdir -p /var/tmp/live/lb-cache
 rm -rf temporary-working
 mkdir temporary-working
 cd temporary-working
+ln -s /var/tmp/live/lb-cache cache
 
-lb config --apt-indices false --apt-recommends false --distribution stable
+lb config \
+    --apt-indices false \
+    --apt-recommends false \
+    --archive-areas "main non-free-firmware" \
+    --firmware-chroot false \
+    --firmware-binary false \
+    --distribution stable
 
 for pkg in `echo "${PACKAGES}"`;do
     echo "$pkg" >> ./config/package-lists/live.list.chroot

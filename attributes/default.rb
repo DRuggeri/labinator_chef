@@ -1,11 +1,17 @@
 node.default['labinator']['network']['talos_netdev'] = 'enp1s0'
 node.default['labinator']['network']['kvm_netdev'] = 'enp1s0'
 
+node.default['labinator']['statusinator_port'] = '/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_98:3D:AE:E9:29:08-if00'
+node.default['labinator']['relayinator_port'] = '/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A50285BI-if00-port0'
+node.default['labinator']['wled_port'] = '/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0'
+node.default['labinator']['router_port'] = '/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A5069RR4-if00-port0'
+
 node.default['labinator']['versions'] = {
   'prometheus' => '3.16.0',
   'prometheus-node-exporter' => '1.13.1',
   'loki' => '3.7.11',
   'talos' => '1.14.7',
+  'kubectl' => '1.31.4',
   'metal-installer-schematic' => '376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba',
   'matchbox' => '0.11.0',
   'helm' => '4.3.2',

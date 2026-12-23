@@ -29,7 +29,7 @@ ErrorLog "|/usr/bin/logger -t error_log -p user.warn"
 SSLProxyEngine On
 SSLProxyCheckPeerCN Off
 SSLProxyCheckPeerName Off
-SSLProxyCACertificateFile /etc/ssl/certs/root_ca.crt
+SSLProxyCACertificateFile /usr/local/share/ca-certificates/root_ca.crt
 
 RewriteEngine On
 

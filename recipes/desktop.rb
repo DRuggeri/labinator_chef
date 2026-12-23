@@ -25,6 +25,7 @@ end
   directory dir do
     owner 'boss'
     group 'boss'
+    recursive true
   end
 end
 
@@ -39,6 +40,7 @@ file '/etc/lightdm/lightdm.conf' do
   content <<-EOF.gsub(/^    /, '')
     [LightDM]
     start-default-seat=true
+    logind-check-graphical=true
 
     [Seat:*]
     autologin-guest=false
@@ -66,7 +68,10 @@ file '/etc/lightdm/lightdm-gtk-greeter.conf' do
 end
 
 # Prepare Firefox to trust the local CA and set some basic prefs
-directory '/etc/firefox/policies'
+directory '/etc/firefox/policies' do
+  recursive true
+end
+
 file '/etc/firefox/policies/policies.json' do
   content <<-EOF.gsub(/^    /, '')
     {
@@ -74,7 +79,10 @@ file '/etc/firefox/policies/policies.json' do
         "Bookmarks": [],
         "ManagedBookmarks": [],
         "Certificates": {
-          "Install": ["/etc/ssl/certs/root_ca.crt"]
+          "Install": [
+            "/usr/local/share/ca-certificates/intermediate_ca.crt",
+            "/usr/local/share/ca-certificates/root_ca.crt"
+          ]
         },
         "DisplayBookmarksToolbar": "newtab",
         "DisplayMenuBar": "default-off",

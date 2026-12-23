@@ -2,7 +2,7 @@ apiVersion: v1alpha1
 kind: TrustedRootsConfig
 name: boss-root
 certificates: |-
-<%= File.readlines('/etc/ssl/certs/root_ca.crt').map{|l| "  #{l}"}.join('') %>
+<%= File.readlines('/usr/local/share/ca-certificates/root_ca.crt').map{|l| "  #{l}"}.join('') %>
 
 ---
 apiVersion: v1alpha1

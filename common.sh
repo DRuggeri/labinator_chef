@@ -21,11 +21,11 @@ else
     read BOOTSTRAP_USER
 
     if [ -z "$BOOTSTRAP_USER" -o "$BOOTSTRAP_USER" = "root" ];then
-      scp -P $PORT init.sh root@$HOST:/tmp/init.sh
+      scp -P $PORT init.sh chef.deb root@$HOST:/tmp/
       ssh -p$PORT root@$HOST "$BOOTSTRAP"
     else
-      scp -P $PORT init.sh $BOOTSTRAP_USER@$HOST:/tmp/init.sh
-      ssh -p $PORT $BOOTSTRAP_USER@$HOST "if which sudo >/dev/null 2>&1;then sudo bash -l -c '$BOOTSTRAP';else su -c '$BOOTSTRAP';fi"
+      scp -P $PORT init.sh chef.deb $BOOTSTRAP_USER@$HOST:/tmp/
+      ssh -p $PORT $BOOTSTRAP_USER@$HOST "if which sudo >/dev/null 2>&1;then sudo bash -l -c '$BOOTSTRAP';else su - -c '$BOOTSTRAP';fi"
     fi
   done
 

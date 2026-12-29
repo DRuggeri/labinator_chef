@@ -6,6 +6,8 @@ node.default['labinator']['relayinator_port'] = '/dev/serial/by-id/usb-FTDI_FT23
 node.default['labinator']['wled_port'] = '/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0'
 node.default['labinator']['router_port'] = '/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A5069RR4-if00-port0'
 
+node.default['labinator']['boss_interface'] = 'enx00e04c683a40'
+
 node.default['labinator']['versions'] = {
   'prometheus' => '3.16.0',
   'prometheus-node-exporter' => '1.13.1',

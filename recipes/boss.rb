@@ -257,16 +257,16 @@ mount '/var/log/tmplog' do
 end
 
 file '/etc/network/interfaces' do
-  content '
-auto lo
-iface lo inet loopback
+  content <<-EOF.gsub(/^    /, '')
+    auto lo
+    iface lo inet loopback
 
-auto eno1
-allow-hotplug eno1
-iface eno1 inet static
-  address 192.168.122.3/24
-  gateway 192.168.122.1
-'
+    auto #{node['labinator']['boss_interface']}
+    allow-hotplug #{node['labinator']['boss_interface']}
+    iface #{node['labinator']['boss_interface']} inet static
+      address 192.168.122.3/24
+      gateway 192.168.122.1
+  EOF
 end
 
 # Create TFTP and HTTP root in advance because dnsmasq needs the folder as does apache

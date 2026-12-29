@@ -13,8 +13,8 @@ if ! echo "$XOUT" | sed -n '/HDMI-2/,/^[^[:space:]]/{//!p}' | grep 1024x600;then
 fi
 
 xrandr --output HDMI-2 --mode 1024x600 --rate 60.04 --primary --output HDMI-1 --mode 1024x600 --rate 60.04 --right-of HDMI-2 --set "scaling mode" "Full"
-xinput map-to-output 16 HDMI-1
-xinput map-to-output 17 HDMI-2
+xinput map-to-output 8 HDMI-1
+xinput map-to-output 9 HDMI-2
 xset s off
 xset s noblank
 xset s noexpose

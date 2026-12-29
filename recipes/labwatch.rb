@@ -60,8 +60,9 @@ systemd_unit 'labwatch.service' do
   content <<~EOU
     [Unit]
     Description=Labwatch labinator awesomeness
-    Requires=lightdm.service
-    After=lightdm.service
+    Requires=lightdm.service network-online.target
+    BindsTo=sys-subsystem-net-devices-#{node['labinator']['boss_interface']}.device
+    After=lightdm.service sys-subsystem-net-devices-#{node['labinator']['boss_interface']}.device networking.service network-online.target
 
     [Service]
     User=boss

@@ -11,6 +11,14 @@ file '/etc/apt/preferences' do
   EOF
 end
 
+# Set default display and XAUTH for all users (boss and root, since those are the only two who can read x ticket file)
+file '/etc/profile.d/display.sh' do
+  content <<-EOF.gsub(/^    /, '')
+    export DISPLAY=:0
+    export XAUTHORITY=/home/boss/.Xauthority
+  EOF
+end
+
 remote_directory '/home/boss' do
   source 'boss/desktopconfigs'
   owner 'boss'

@@ -71,6 +71,11 @@ file '/var/www/html/chain-boot.ipxe' do
   EOF
 end
 
+# An empty file suppresses the not found "error"
+file '/var/www/html/autoexec.ipxe' do
+  mode '0755'
+end
+
 directory '/var/www/html/assets' do
   recursive true
 end

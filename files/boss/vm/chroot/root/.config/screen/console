@@ -19,12 +19,12 @@ screen -t "procs" top
 
 # Switch focus to the left-hand sub-region and launch virt-top.
 focus left
-screen -t "virt-top" virt-top
+screen -t "vms" watch -n 2 -t /usr/local/bin/vmtop.sh
 
 # Split the left side again, horizontally this time, and launch journalctl
 split
 focus down
-screen -t "logs" journalctl -f
+screen -t "logs" sh -c 'command -v journalctl >/dev/null 2>&1 && exec journalctl -f || exec tail -F /var/log/messages'
 
 # Switch back to the top window
 focus top

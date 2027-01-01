@@ -388,7 +388,8 @@ include_recipe 'labinator::talos-netboot'
 include_recipe 'labinator::kubernetes'
 
 ##### live image creation
-include_recipe 'labinator::liveimage'
+include_recipe 'labinator::live-debian'
+include_recipe 'labinator::live-alpine'
 
 ##### Set up our desktop
 include_recipe 'labinator::desktop'

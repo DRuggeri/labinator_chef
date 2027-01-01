@@ -1,0 +1,51 @@
+#!/bin/sh
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export HOME=/root
+export TERM=xterm-256color
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /dev/shm /run /tmp /var/run /var/empty /var/log/libvirt
+chmod 1777 /tmp /dev/shm
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /dev/shm
+
+/sbin/syslogd
+/sbin/klogd
+
+# Auto-detect and load all PCI/USB hardware drivers (NICs, NVMe, SATA, USB)
+find /sys/devices -name modalias -exec sort -u {} + | xargs -r modprobe -a -b -q 2>/dev/null || true
+sleep 1
+find /sys/devices -name modalias -exec sort -u {} + | xargs -r modprobe -a -b -q 2>/dev/null || true
+
+# Explicitly load virtual/subsystem modules that have no PCI hardware ID
+for mod in bridge br_netfilter ext4 tun vhost_net kvm kvm_intel kvm_amd; do
+    modprobe "$mod" 2>/dev/null || true
+done
+
+# Apply bridge netfilter sysctls now that br_netfilter is loaded
+sysctl -p /etc/sysctl.d/98-netfilter-bridge.conf 2>/dev/null || true
+
+# Populate /dev nodes and bring up loopback
+mdev -s
+ip link set lo up
+
+/usr/local/bin/setupkvm-alpine.sh
+
+# Generate SSH host keys and start sshd
+ssh-keygen -A
+/usr/sbin/sshd
+
+# Start libvirt logging and main daemon
+/usr/sbin/virtlogd -d
+/usr/sbin/libvirtd -d
+
+# Enable Kernel Same-page Merging
+[ -w /sys/kernel/mm/ksm/run ] && echo 1 > /sys/kernel/mm/ksm/run
+
+# Launch a login shell with a proper controlling TTY so /root/.profile and screen work
+while true; do
+    setsid -c /bin/sh -l </dev/tty1 >/dev/tty1 2>&1 || setsid /bin/sh -l </dev/tty1 >/dev/tty1 2>&1
+    sleep 1
+done

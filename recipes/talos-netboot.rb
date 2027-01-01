@@ -12,6 +12,58 @@ checking_remote_file '/var/www/html/assets/talos-initramfs-amd64.xz' do
   mode '0755'
 end
 
+# KVM hypervisor ipxe scripts
+file "/var/www/html/assets/debian-kvm.ipxe" do
+  content <<-EOF.gsub(/^\s+/, '').gsub(/ +/, ' ')
+    #!ipxe
+    kernel /assets/kvm-debianlive-vmlinuz-amd64 initrd=kvm-debianlive-initrd-amd64.img \
+      fetch=http://boss.local/assets/kvm-debianlive-filesystem-amd64.squashfs \
+      boot=live components \
+      nomodeset \
+      ip=dhcp \
+      consoleblank=0 \
+      console=tty0 \
+      kvm-amd.nested=1 \
+      kvm-intel.nested=1 \
+
+    initrd /assets/kvm-debianlive-initrd-amd64.img
+    boot
+  EOF
+end
+file "/var/www/html/assets/alpine-kvm.ipxe" do
+  content <<-EOF.gsub(/^\s+/, '').gsub(/ +/, ' ')
+    #!ipxe
+    kernel /assets/alpine-vmlinuz-lts initrd=alpine-initramfs.img \
+      nomodeset \
+      consoleblank=0 \
+      console=tty0 \
+      kvm-amd.nested=1 \
+      kvm-intel.nested=1
+
+    initrd /assets/alpine-initramfs.img
+    boot
+  EOF
+end
+
+# Ensure there is a link in place that can be changed later to point to the desired KVM hypervisor IPXE script
+link '/var/www/html/assets/kvm-hypervisor.ipxe' do
+  to '/var/www/html/assets/alpine-kvm.ipxe'
+  link_type :symbolic
+  not_if { ::File.exist?('/var/www/html/assets/kvm-hypervisor.ipxe') }
+end
+
+# Also use our live image to wipe disks
+directory '/var/www/html/nodes-ipxe/diskwipe'
+node['labinator']['network']['nodes'].each do |name, n|
+  next unless n['type'] == 'labnode'
+  hexhyp=n['mac'].gsub(/:/, "-")
+
+  link "/var/www/html/nodes-ipxe/diskwipe/#{hexhyp}.ipxe" do
+    to '/var/www/html/assets/kvm-hypervisor.ipxe'
+    link_type :symbolic
+  end
+end
+
 checking_remote_file '/var/www/html/assets/talos-vmlinuz-amd64.xz' do
   source "https://github.com/siderolabs/talos/releases/download/v#{node['labinator']['versions']['talos']}/vmlinuz-amd64"
   check_interval 60 * 60 * 24 * 90
@@ -76,23 +128,9 @@ node['labinator']['talos']['scenarios'].each do |scenario, scenario_config|
 
     # If these are VM hosts, no need to generate a Talos config and our netboot script is much simpler
     if n['role'] == 'kvm'
-      file "/var/www/html/nodes-ipxe/#{scenario}/#{hexhyp}.ipxe" do
-        content <<-EOF.gsub(/^\s+/, '').gsub(/ +/, ' ')
-          #!ipxe
-          kernel /assets/kvm-debianlive-vmlinuz-amd64 initrd=kvm-debianlive-initrd-amd64.img \
-            fetch=http://boss.local/assets/kvm-debianlive-filesystem-amd64.squashfs \
-            boot=live components \
-            nomodeset \
-            ip=dhcp \
-            consoleblank=0 \
-            console=tty0 \
-            kvm-amd.nested=1 \
-            kvm-intel.nested=1 \
-            talos.logging.kernel=tcp://#{node['labinator']['network']['log_endpoint']}:5044/ \
-  
-          initrd /assets/kvm-debianlive-initrd-amd64.img
-          boot
-        EOF
+      link "/var/www/html/nodes-ipxe/#{scenario}/#{hexhyp}.ipxe" do
+        to '/var/www/html/assets/kvm-hypervisor.ipxe'
+        link_type :symbolic
       end
     else
       talos_controlplane_ips << n['ip'] if n['role'] == 'controlplane'

@@ -2,6 +2,9 @@
 
 set -e
 
+# Enable Kernel Same-page Merging
+[ -w /sys/kernel/mm/ksm/run ] && echo 1 > /sys/kernel/mm/ksm/run
+
 # Set up a bridge with the real MAC address as the bridge address and a generated mac on the physical interface
 test -d /tmp/netbridge || mkdir /tmp/netbridge
 cp /etc/network/interfaces /tmp/netbridge/interfaces
@@ -58,6 +61,10 @@ EOF
         break
     fi
 done
+
+# Make sure our default network autostarts (default.xml placed by chroot files)
+mkdir -p /etc/libvirt/qemu/networks/autostart
+ln -sf /etc/libvirt/qemu/networks/default.xml /etc/libvirt/qemu/networks/autostart/default.xml
 
 # Inform boss that this node has been wiped (in case we are booting this OS just for that purpose)
 while ! wget -O - "http://boss.local:8080/callbacks?key=wipe&val=`hostname`" | grep received;do

@@ -9,6 +9,8 @@ node.default['labinator']['router_port'] = '/dev/serial/by-id/usb-FTDI_FT232R_US
 node.default['labinator']['boss_interface'] = 'enx00e04c683a40'
 
 node.default['labinator']['versions'] = {
+  'alpine' => '3.25.1',
+  
   'prometheus' => '3.16.0',
   'prometheus-node-exporter' => '1.13.1',
   'loki' => '3.7.11',
